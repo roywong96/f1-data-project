@@ -1,0 +1,17 @@
+# Python environment
+.venv/
+__pycache__/
+
+# FastF1 download cache
+cache/
+
+# DuckDB database files
+*.duckdb
+
+# dbt output
+target/
+logs/
+
+# Mac / Jupyter junk
+.DS_Store
+.ipynb_checkpoints/
