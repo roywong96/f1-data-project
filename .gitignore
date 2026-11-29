@@ -15,3 +15,6 @@ logs/
 # Mac / Jupyter junk
 .DS_Store
 .ipynb_checkpoints/
+
+# Checklist and Project Roadmaps
+CLAUDE.md
