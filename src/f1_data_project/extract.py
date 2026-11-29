@@ -1,22 +1,33 @@
+import requests
 import logging
 from pathlib import Path
-
-import fastf1
+import pandas as pd
 
 logging.basicConfig(
-    level = logging.INFO,
-    format = "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+    level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
 )
 logger = logging.getLogger(__name__)
 cache_dir = Path("cache")
 cache_dir.mkdir(exist_ok=True)
 
-fastf1.Cache.configure(cache_dir = cache_dir)
-logger.info("FastF1 cache enabled at %s", cache_dir.resolve())
+BASE_URL = "https://api.openf1.org/v1"
 
 
-# Get Session
-session = fastf1.get_session(2025, 1, 'R')
-logger.info("Loading session: %s", session)
-session.load()
-logger.info("Loaded %s laps", len(session.laps))
+def fetch_openf1(endpoint, params):
+    url = f"{BASE_URL}/{endpoint}"
+    response = requests.get(url, params=params)
+    if response.status_code == 200:
+        logger.info("Successfully fetched data from %s", url)
+        return response.json()
+    else:
+        logger.error("Failed to fetch data from %s: %s", url, response.status_code)
+        return None
+
+
+sessions = fetch_openf1(
+    "sessions",
+    {"year": 2025, "country_name": "Australia", "session_name": "Race"},
+)
+
+session_key = sessions[0]["session_key"]
+logger.info("Session key: %s", session_key)
