@@ -3,7 +3,7 @@
 A learning project that builds a small, local data pipeline for Formula 1 data:
 
 ```
-FastF1  →  cache/  →  DuckDB (raw tables)  →  dbt (clean, tested tables)
+OpenF1 API  →  cache/  →  DuckDB (raw tables)  →  dbt (clean, tested tables)
 ```
 
 It starts with a single 2025 race and will grow from there.
