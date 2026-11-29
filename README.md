@@ -6,13 +6,14 @@ A learning project that builds a small, local data pipeline for Formula 1 data:
 OpenF1 API  →  cache/  →  DuckDB (raw tables)  →  dbt (clean, tested tables)
 ```
 
-It starts with a single 2025 race and will grow from there.
+It starts with a single race, the 2025 Australian Grand Prix, and will grow from there.
 
 ## Tech stack
 
 | Tool | Role |
 |---|---|
-| [FastF1](https://docs.fastf1.dev/) | Downloads F1 timing, lap and results data, with a local cache |
+| [OpenF1](https://openf1.org/) | Free REST API for F1 sessions, drivers, laps and car telemetry (2023 onwards) |
+| [requests](https://requests.readthedocs.io/) | Calls the OpenF1 API from Python |
 | [pandas](https://pandas.pydata.org/) | Holds data as tables in Python |
 | [DuckDB](https://duckdb.org/) | Single-file analytical database for storing the data |
 | [dbt](https://docs.getdbt.com/) + `dbt-duckdb` | SQL transformations and data tests |
@@ -40,7 +41,8 @@ uv run dbt --version       # should list the duckdb plugin
 
 ```
 f1-data-project/
-├── src/f1_data_project/   # Python pipeline code
+├── src/f1_data_project/   # Python pipeline code (extract.py: OpenF1 → cache/)
+├── notebooks/             # exploration notebooks (outputs cleared before commit)
 ├── pyproject.toml         # project settings and dependencies
 ├── uv.lock                # exact dependency versions
 ├── .python-version        # pins Python 3.12
@@ -50,16 +52,19 @@ f1-data-project/
 ## Roadmap
 
 - [x] Project setup (uv, Python 3.12, dependencies, ruff, .gitignore)
-- [ ] Download one 2025 race with FastF1 (caching on)
-- [ ] Explore the results and lap data
-- [ ] Load raw tables into DuckDB
+- [x] Explore the OpenF1 API in a notebook (sessions, drivers, laps; grain checked)
+- [ ] Download one 2025 race from OpenF1 into `extract.py`, with a local JSON cache
+- [ ] Load raw tables into DuckDB (`raw.drivers`, `raw.laps`)
 - [ ] Set up dbt and define sources
 - [ ] Staging models
 - [ ] Data tests
 - [ ] Driver race summary mart
 - [ ] Run the whole pipeline with one command
+- [ ] Add car telemetry (`car_data`)
+- [ ] Extras: tyre stints, pit stops, positions, weather
 
 ## Data notes
 
-- Data comes from the public F1 live timing archive and the Jolpica-F1 API, accessed through FastF1. It is unofficial and not affiliated with Formula 1.
+- Data comes from the [OpenF1 API](https://openf1.org/). Past sessions are free and need no API key. It is unofficial and not affiliated with Formula 1.
+- Why not FastF1? The project started with FastF1, but its lap and telemetry data comes from F1's live timing service, which now requires an F1TV login (requests returned `401 Unauthorized`). OpenF1 provides the same kind of data without an account.
 - No F1 data is committed to this repo. The `cache/` folder and `*.duckdb` files are git-ignored and rebuilt locally.
