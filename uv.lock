@@ -696,6 +696,7 @@ dependencies = [
     { name = "duckdb" },
     { name = "fastf1" },
     { name = "pandas" },
+    { name = "requests" },
 ]
 
 [package.dev-dependencies]
@@ -710,6 +711,7 @@ requires-dist = [
     { name = "duckdb", specifier = ">=2.0.1" },
     { name = "fastf1", specifier = ">=3.9.2" },
     { name = "pandas", specifier = ">=2.3.3" },
+    { name = "requests", specifier = ">=2.34.2" },
 ]
 
 [package.metadata.requires-dev]
