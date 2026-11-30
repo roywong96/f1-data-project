@@ -17,10 +17,12 @@ openf1_cache_dir.mkdir(parents=True, exist_ok=True)
 
 BASE_URL = "https://api.openf1.org/v1"
 
+
 # Function to generate cache file path based on endpoint and parameters
 def cache_path(endpoint, params):
     param_part = "_".join(f"{key}-{value}" for key, value in sorted(params.items()))
     return openf1_cache_dir / f"{endpoint}_{param_part}.json"
+
 
 # Function to fetch data from OpenF1 API with caching
 def fetch_openf1(endpoint, params):
@@ -39,6 +41,7 @@ def fetch_openf1(endpoint, params):
     logger.info("Saved %s data to cache", path)
     return data
 
+
 sessions = fetch_openf1(
     "sessions",
     {"year": 2025, "country_name": "Australia", "session_name": "Race"},
@@ -46,14 +49,6 @@ sessions = fetch_openf1(
 session_key = sessions[0]["session_key"]
 logger.info("Fetched session key: %s", session_key)
 
-drivers = fetch_openf1(
-    "drivers", 
-    {"session_key": session_key}
-)
+drivers = fetch_openf1("drivers", {"session_key": session_key})
 
-laps = fetch_openf1(
-    "laps", 
-    {"session_key": session_key}
-)
-
-
+laps = fetch_openf1("laps", {"session_key": session_key})
