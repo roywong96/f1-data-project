@@ -37,12 +37,22 @@ uv run python --version    # Python 3.12.x
 uv run dbt --version       # should list the duckdb plugin
 ```
 
+## Running the pipeline
+
+```bash
+uv run python src/f1_data_project/extract.py   # downloads one race into cache/openf1/
+```
+
+Run it a second time and it loads from the cache instead of calling the API.
+
 ## Project structure
 
 ```
 f1-data-project/
 ├── src/f1_data_project/   # Python pipeline code (extract.py: OpenF1 → cache/)
 ├── notebooks/             # exploration notebooks (outputs cleared before commit)
+├── cache/                 # API responses as JSON (git-ignored)
+├── f1.duckdb              # local database (git-ignored)
 ├── pyproject.toml         # project settings and dependencies
 ├── uv.lock                # exact dependency versions
 ├── .python-version        # pins Python 3.12
@@ -53,8 +63,8 @@ f1-data-project/
 
 - [x] Project setup (uv, Python 3.12, dependencies, ruff, .gitignore)
 - [x] Explore the OpenF1 API in a notebook (sessions, drivers, laps; grain checked)
-- [ ] Download one 2025 race from OpenF1 into `extract.py`, with a local JSON cache
-- [ ] Load raw tables into DuckDB (`raw.drivers`, `raw.laps`)
+- [x] Download one 2025 race from OpenF1 into `extract.py`, with a local JSON cache
+- [ ] Load raw tables into DuckDB (`raw.drivers`, `raw.laps`), prototyped in a notebook, moving into `load.py`
 - [ ] Set up dbt and define sources
 - [ ] Staging models
 - [ ] Data tests
