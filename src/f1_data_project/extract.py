@@ -42,13 +42,20 @@ def fetch_openf1(endpoint, params):
     return data
 
 
-sessions = fetch_openf1(
-    "sessions",
-    {"year": 2025, "country_name": "Australia", "session_name": "Race"},
-)
-session_key = sessions[0]["session_key"]
-logger.info("Fetched session key: %s", session_key)
+def main():
 
-drivers = fetch_openf1("drivers", {"session_key": session_key})
+    sessions = fetch_openf1(
+        "sessions",
+        {"year": 2025, "country_name": "Australia", "session_name": "Race"},
+    )
+    session_key = sessions[0]["session_key"]
+    logger.info("Fetched session key: %s", session_key)
 
-laps = fetch_openf1("laps", {"session_key": session_key})
+    drivers = fetch_openf1("drivers", {"session_key": session_key})
+
+    laps = fetch_openf1("laps", {"session_key": session_key})
+    return drivers, laps
+
+
+if __name__ == "__main__":
+    main()
