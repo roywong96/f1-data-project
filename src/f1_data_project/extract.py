@@ -4,9 +4,6 @@ from pathlib import Path
 
 import requests
 
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
-)
 logger = logging.getLogger(__name__)
 
 # Create cache directory if it doesn't exist

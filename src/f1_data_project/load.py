@@ -1,8 +1,10 @@
 import logging
+
 import duckdb
 import pandas as pd
 
 logger = logging.getLogger(__name__)
+
 
 def load_raw(con: duckdb.DuckDBPyConnection, table_name, records):
     con.sql("CREATE SCHEMA IF NOT EXISTS raw")
