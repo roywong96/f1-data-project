@@ -39,17 +39,34 @@ uv run dbt --version       # should list the duckdb plugin
 
 ## Running the pipeline
 
+Run from the project root:
+
 ```bash
-uv run python src/f1_data_project/extract.py   # downloads one race into cache/openf1/
+uv run python -m f1_data_project.pipeline   # API → cache/openf1/ → f1.duckdb (raw.drivers, raw.laps)
 ```
 
-Run it a second time and it loads from the cache instead of calling the API.
+- **Extract:** downloads one race from OpenF1 and saves each response as JSON in `cache/openf1/`. On later runs it reads from the cache instead of calling the API.
+- **Load:** writes the records into `f1.duckdb` as `raw.drivers` (20 rows) and `raw.laps` (928 rows). Tables are rebuilt with `CREATE OR REPLACE`, so running it again is safe and never duplicates rows.
+
+Check the dbt connection (run from the `f1_dbt/` folder):
+
+```bash
+cd f1_dbt
+uv run dbt debug                            # should end with "All checks passed!" and show path: ../f1.duckdb
+```
 
 ## Project structure
 
 ```
 f1-data-project/
-├── src/f1_data_project/   # Python pipeline code (extract.py: OpenF1 → cache/)
+├── src/f1_data_project/   # Python pipeline code
+│   ├── extract.py         #   OpenF1 API → records (with JSON cache)
+│   ├── load.py            #   records → raw.<table> in DuckDB
+│   └── pipeline.py        #   entry point: runs extract, then load
+├── f1_dbt/                # dbt project (SQL transformations and tests)
+│   ├── dbt_project.yml    #   project settings
+│   ├── profiles.yml       #   connection: DuckDB at ../f1.duckdb (no secrets)
+│   └── models/            #   SQL models
 ├── notebooks/             # exploration notebooks (outputs cleared before commit)
 ├── cache/                 # API responses as JSON (git-ignored)
 ├── f1.duckdb              # local database (git-ignored)
@@ -64,8 +81,8 @@ f1-data-project/
 - [x] Project setup (uv, Python 3.12, dependencies, ruff, .gitignore)
 - [x] Explore the OpenF1 API in a notebook (sessions, drivers, laps; grain checked)
 - [x] Download one 2025 race from OpenF1 into `extract.py`, with a local JSON cache
-- [ ] Load raw tables into DuckDB (`raw.drivers`, `raw.laps`), prototyped in a notebook, moving into `load.py`
-- [ ] Set up dbt and define sources
+- [x] Load raw tables into DuckDB (`raw.drivers`, `raw.laps`) with `load.py`, run end to end by `pipeline.py`
+- [ ] Set up dbt and define sources (in progress: project created and connected to `f1.duckdb`)
 - [ ] Staging models
 - [ ] Data tests
 - [ ] Driver race summary mart
