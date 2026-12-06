@@ -9,7 +9,9 @@ logger = logging.getLogger(__name__)
 
 
 def main():
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+    )
     drivers, laps = extract_main()
     with duckdb.connect("f1.duckdb") as con:
         load_raw(con, "drivers", drivers)
