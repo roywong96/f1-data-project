@@ -1,0 +1,8 @@
+version: 2
+
+sources: 
+  - name: openf1
+    schema: raw
+    tables:
+      - name: drivers
+      - name: laps
