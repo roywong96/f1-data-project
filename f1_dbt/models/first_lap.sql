@@ -1,1 +1,2 @@
-SELECT * FROM {{ source('openf1', 'laps') }}
+  SELECT *
+  FROM {{ source('openf1', 'laps') }}
