@@ -23,7 +23,7 @@ WITH source AS (
     ,duration_sector_2 AS sector_2_duration_s
     ,duration_sector_3 AS sector_3_duration_s
     ,lap_duration AS lap_duration_s
-    ,is_pit_out_lap AS is_pit_out_lap
+    ,is_pit_out_lap
   FROM source
 )
 
