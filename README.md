@@ -48,12 +48,20 @@ uv run python -m f1_data_project.pipeline   # API → cache/openf1/ → f1.duckd
 - **Extract:** downloads one race from OpenF1 and saves each response as JSON in `cache/openf1/`. On later runs it reads from the cache instead of calling the API.
 - **Load:** writes the records into `f1.duckdb` as `raw.drivers` (20 rows) and `raw.laps` (928 rows). Tables are rebuilt with `CREATE OR REPLACE`, so running it again is safe and never duplicates rows.
 
-Check the dbt connection (run from the `f1_dbt/` folder):
+Then build the dbt models (run from the `f1_dbt/` folder):
 
 ```bash
 cd f1_dbt
-uv run dbt debug                            # should end with "All checks passed!" and show path: ../f1.duckdb
+uv run dbt debug                            # check the connection: should show path: ../f1.duckdb
+uv run dbt run                              # build all models as views in f1.duckdb
+uv run dbt show --select stg_openf1__laps   # preview a model's first rows
 ```
+
+- **Sources:** `models/sources.yml` declares the raw tables as source `openf1` (schema `raw`). Models refer to them with `{{ source('openf1', 'laps') }}` rather than hard-coding `raw.laps`.
+- **Staging:** one model per raw table, with light cleaning only (choose columns, fix types, rename). No filtering and no joins.
+  - `stg_openf1__laps`: 1 row per driver per lap (928 rows). `date_start` is cast from text to a timestamp (`lap_start_time`), and durations are in seconds (`_s`).
+  - `stg_openf1__drivers`: 1 row per driver per session (20 rows), with name, team and team colour.
+  - Both keep `session_key` and `driver_number`, the columns used to join laps to drivers.
 
 ## Project structure
 
@@ -66,7 +74,9 @@ f1-data-project/
 ├── f1_dbt/                # dbt project (SQL transformations and tests)
 │   ├── dbt_project.yml    #   project settings
 │   ├── profiles.yml       #   connection: DuckDB at ../f1.duckdb (no secrets)
-│   └── models/            #   SQL models
+│   └── models/
+│       ├── sources.yml    #   declares the raw tables as dbt sources
+│       └── staging/       #   stg_openf1__laps, stg_openf1__drivers (views)
 ├── notebooks/             # exploration notebooks (outputs cleared before commit)
 ├── cache/                 # API responses as JSON (git-ignored)
 ├── f1.duckdb              # local database (git-ignored)
@@ -82,8 +92,8 @@ f1-data-project/
 - [x] Explore the OpenF1 API in a notebook (sessions, drivers, laps; grain checked)
 - [x] Download one 2025 race from OpenF1 into `extract.py`, with a local JSON cache
 - [x] Load raw tables into DuckDB (`raw.drivers`, `raw.laps`) with `load.py`, run end to end by `pipeline.py`
-- [ ] Set up dbt and define sources (in progress: project created and connected to `f1.duckdb`)
-- [ ] Staging models
+- [x] Set up dbt and define sources (`openf1` → `raw.drivers`, `raw.laps`)
+- [x] Staging models (`stg_openf1__laps`, `stg_openf1__drivers`)
 - [ ] Data tests
 - [ ] Driver race summary mart
 - [ ] Run the whole pipeline with one command
