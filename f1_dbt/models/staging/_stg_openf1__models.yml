@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: stg_openf1__drivers
+    columns:
+      - name: session_key
+        description: "Unique identifier for the session"
+      - name: driver_number
+        description: "Number assigned to the driver"
+        data_tests:
+          - not_null
+          - unique
+      - name: full_name
+        description: "Full name of the driver"
+        data_tests:
+          - not_null
+          - unique
+      - name: team_name
+        description: "Name of the team the driver belongs to"
+      - name: team_colour
+        description: "Colour associated with the driver's team"
+
+  - name: stg_openf1__laps
+    columns:
+      - name: lap_start_time
+        description: "Timestamp when the lap started"
+        data_tests:
+          - not_null
+      - name: session_key
+        description: "Unique identifier for the session"
+      - name: driver_number
+        description: "Number assigned to the driver"
+        data_tests:
+          - not_null
+      - name: lap_number
+        description: "The lap number in the session"
+        data_tests:
+          - not_null
+      - name: sector_1_duration_s
+        description: "Duration of sector 1 in seconds"
+      - name: sector_2_duration_s
+        description: "Duration of sector 2 in seconds"
+      - name: sector_3_duration_s
+        description: "Duration of sector 3 in seconds"
+      - name: lap_duration_s
+        description: "Total duration of the lap in seconds"
+      - name: is_pit_out_lap
+        description: "Boolean indicating if this lap was a pit out lap"
