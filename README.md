@@ -53,7 +53,9 @@ Then build the dbt models (run from the `f1_dbt/` folder):
 ```bash
 cd f1_dbt
 uv run dbt debug                            # check the connection: should show path: ../f1.duckdb
-uv run dbt run                              # build all models as views in f1.duckdb
+uv run dbt run                              # build all models in f1.duckdb
+uv run dbt test                             # run all data tests
+uv run dbt build                            # run + test together, in dependency order
 uv run dbt show --select stg_openf1__laps   # preview a model's first rows
 ```
 
@@ -62,6 +64,9 @@ uv run dbt show --select stg_openf1__laps   # preview a model's first rows
   - `stg_openf1__laps`: 1 row per driver per lap (928 rows). `date_start` is cast from text to a timestamp (`lap_start_time`), and durations are in seconds (`_s`).
   - `stg_openf1__drivers`: 1 row per driver per session (20 rows), with name, team and team colour.
   - Both keep `session_key` and `driver_number`, the columns used to join laps to drivers.
+- **Data tests:** a test passes when its query finds 0 bad rows.
+  - Column tests in `models/staging/_stg_openf1__models.yml` (`not_null`, `unique` on keys), next to a description of every column.
+  - A grain test in `tests/assert_laps_unique_per_session_driver_lap.sql` checks that each session + driver + lap appears only once.
 
 ## Project structure
 
@@ -74,9 +79,11 @@ f1-data-project/
 ├── f1_dbt/                # dbt project (SQL transformations and tests)
 │   ├── dbt_project.yml    #   project settings
 │   ├── profiles.yml       #   connection: DuckDB at ../f1.duckdb (no secrets)
-│   └── models/
-│       ├── sources.yml    #   declares the raw tables as dbt sources
-│       └── staging/       #   stg_openf1__laps, stg_openf1__drivers (views)
+│   ├── models/
+│   │   ├── sources.yml    #   declares the raw tables as dbt sources
+│   │   ├── staging/       #   stg_openf1__laps, stg_openf1__drivers (views) + tests and docs
+│   │   └── marts/         #   driver race summary (in progress)
+│   └── tests/             #   custom SQL tests (laps grain)
 ├── notebooks/             # exploration notebooks (outputs cleared before commit)
 ├── cache/                 # API responses as JSON (git-ignored)
 ├── f1.duckdb              # local database (git-ignored)
@@ -94,8 +101,8 @@ f1-data-project/
 - [x] Load raw tables into DuckDB (`raw.drivers`, `raw.laps`) with `load.py`, run end to end by `pipeline.py`
 - [x] Set up dbt and define sources (`openf1` → `raw.drivers`, `raw.laps`)
 - [x] Staging models (`stg_openf1__laps`, `stg_openf1__drivers`)
-- [ ] Data tests
-- [ ] Driver race summary mart
+- [x] Data tests (`not_null`, `unique`, laps grain test)
+- [ ] Driver race summary mart (in progress)
 - [ ] Run the whole pipeline with one command
 - [ ] Add car telemetry (`car_data`)
 - [ ] Extras: tyre stints, pit stops, positions, weather
