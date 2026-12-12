@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: driver_race_summary
+    description: "Aggregated summary of driver performance per race"
+    columns:
+      - name: session_key
+        description: "Unique identifier for the session"
+        data_tests:
+          - not_null
+      - name: driver_number
+        description: "Number assigned to the driver"
+        data_tests:
+          - not_null
+          - unique
+      - name: driver_full_name
+        description: "Full name of the driver"
+        data_tests:
+          - not_null
+          - unique
+      - name: driver_team_name
+        description: "Name of the team the driver belongs to"
+        data_tests:
+          - not_null
+      - name: total_laps
+        description: "Total number of laps completed by the driver in the session"
+      - name: average_lap_duration_s
+        description: "Average duration of laps completed by the driver in seconds"
+      - name: fastest_lap_duration_s
+        description: "Fastest lap duration achieved by the driver in seconds"
+      - name: fastest_lap_number
+        description: "Lap number of the fastest lap achieved by the driver"
+      - name: pit_stops_count
+        description: "Total number of pit stops made by the driver in the session"

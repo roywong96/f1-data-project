@@ -1,3 +1,5 @@
+{{ config(materialized='table') }}
+
 WITH laps AS (
     SELECT 
         lap_start_time
@@ -43,19 +45,15 @@ WITH laps AS (
 )
 
 
-, aggregated AS (
-    SELECT 
-        driver_full_name
-        ,lap_number
-        ,MIN(lap_duration_s) AS lap_duration_s
-    FROM merged
-    GROUP BY 1,2
-)
-
-SELECT 
-    driver_full_name
-    ,lap_number
-    ,lap_duration_s
-    ,ROW_NUMBER() OVER (ORDER BY lap_duration_s ASC) AS rank
-FROM aggregated
-where lap_duration_s IS NOT NULL
+SELECT
+    session_key 
+    ,driver_number
+    ,driver_full_name
+    ,driver_team_name
+    ,COUNT(lap_number) AS lap_count
+    ,MIN(lap_duration_s) AS fastest_lap_duration_s
+    ,ARG_MIN(lap_number, lap_duration_s) AS fastest_lap_number
+    ,ROUND(AVG(lap_duration_s), 3) AS avg_lap_duration_s
+    ,COUNT(*) FILTER (WHERE is_pit_out_lap = TRUE) AS pit_stops_count
+FROM merged
+GROUP BY 1,2,3,4
