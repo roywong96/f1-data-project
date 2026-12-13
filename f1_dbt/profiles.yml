@@ -3,4 +3,4 @@ f1_dbt:
  outputs:
    dev:
      type: duckdb
-     path: ../f1.duckdb
+     path: "{{ env_var('F1_DUCKDB_PATH', '../f1.duckdb') }}"
