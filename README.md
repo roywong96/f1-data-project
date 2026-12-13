@@ -39,24 +39,26 @@ uv run dbt --version       # should list the duckdb plugin
 
 ## Running the pipeline
 
-Run from the project root:
+One command runs everything. Run it from the project root:
 
 ```bash
-uv run python -m f1_data_project.pipeline   # API → cache/openf1/ → f1.duckdb (raw.drivers, raw.laps)
+uv run python -m f1_data_project.pipeline   # extract → load → dbt build (models + tests)
 ```
 
-- **Extract:** downloads one race from OpenF1 and saves each response as JSON in `cache/openf1/`. On later runs it reads from the cache instead of calling the API.
-- **Load:** writes the records into `f1.duckdb` as `raw.drivers` (20 rows) and `raw.laps` (928 rows). Tables are rebuilt with `CREATE OR REPLACE`, so running it again is safe and never duplicates rows.
+1. **Extract:** downloads one race from OpenF1 and saves each response as JSON in `cache/openf1/`. On later runs it reads from the cache instead of calling the API.
+2. **Load:** writes the records into `f1.duckdb` as `raw.drivers` (20 rows) and `raw.laps` (928 rows). Tables are rebuilt with `CREATE OR REPLACE`, so running it again is safe and never duplicates rows.
+3. **Transform + test:** runs `dbt build` from Python (dbt's `dbtRunner`). This builds all models and runs all tests in dependency order.
+   - If any model or test fails, the pipeline logs an error and exits with code 1. Downstream models are skipped, so bad data doesn't reach the mart.
+   - The pipeline sets the `F1_DUCKDB_PATH` environment variable to the full path of `f1.duckdb`, so dbt uses the same database however it is started.
 
-Then build the dbt models (run from the `f1_dbt/` folder):
+You can also run dbt on its own (from the `f1_dbt/` folder). `profiles.yml` then falls back to `../f1.duckdb`:
 
 ```bash
 cd f1_dbt
 uv run dbt debug                            # check the connection: should show path: ../f1.duckdb
-uv run dbt run                              # build all models in f1.duckdb
-uv run dbt test                             # run all data tests
-uv run dbt build                            # run + test together, in dependency order
-uv run dbt show --select stg_openf1__laps   # preview a model's first rows
+uv run dbt build                            # run + test all models, in dependency order
+uv run dbt run --select driver_race_summary # build one model
+uv run dbt show --select driver_race_summary --limit 20   # preview a model's rows
 ```
 
 - **Sources:** `models/sources.yml` declares the raw tables as source `openf1` (schema `raw`). Models refer to them with `{{ source('openf1', 'laps') }}` rather than hard-coding `raw.laps`.
@@ -64,8 +66,12 @@ uv run dbt show --select stg_openf1__laps   # preview a model's first rows
   - `stg_openf1__laps`: 1 row per driver per lap (928 rows). `date_start` is cast from text to a timestamp (`lap_start_time`), and durations are in seconds (`_s`).
   - `stg_openf1__drivers`: 1 row per driver per session (20 rows), with name, team and team colour.
   - Both keep `session_key` and `driver_number`, the columns used to join laps to drivers.
+- **Mart:** `driver_race_summary` is a table, with 1 row per driver per session (20 rows). It joins laps to drivers and aggregates:
+  - `lap_count`, `fastest_lap_duration_s`, `fastest_lap_number` (via `arg_min`), `avg_lap_duration_s`
+  - `pit_stops_count`, which counts laps flagged as pit-out laps by OpenF1. This is approximate, because some non-stop laps are flagged too.
+  - Drivers who retired on lap 1 have NULL lap times.
 - **Data tests:** a test passes when its query finds 0 bad rows.
-  - Column tests in `models/staging/_stg_openf1__models.yml` (`not_null`, `unique` on keys), next to a description of every column.
+  - Column tests (`not_null`, `unique` on keys) next to column descriptions, in `models/staging/_stg_openf1__models.yml` and `models/marts/_marts__models.yml`.
   - A grain test in `tests/assert_laps_unique_per_session_driver_lap.sql` checks that each session + driver + lap appears only once.
 
 ## Project structure
@@ -75,14 +81,14 @@ f1-data-project/
 ├── src/f1_data_project/   # Python pipeline code
 │   ├── extract.py         #   OpenF1 API → records (with JSON cache)
 │   ├── load.py            #   records → raw.<table> in DuckDB
-│   └── pipeline.py        #   entry point: runs extract, then load
+│   └── pipeline.py        #   entry point: extract, load, then dbt build
 ├── f1_dbt/                # dbt project (SQL transformations and tests)
 │   ├── dbt_project.yml    #   project settings
-│   ├── profiles.yml       #   connection: DuckDB at ../f1.duckdb (no secrets)
+│   ├── profiles.yml       #   connection: DuckDB at $F1_DUCKDB_PATH or ../f1.duckdb (no secrets)
 │   ├── models/
 │   │   ├── sources.yml    #   declares the raw tables as dbt sources
 │   │   ├── staging/       #   stg_openf1__laps, stg_openf1__drivers (views) + tests and docs
-│   │   └── marts/         #   driver race summary (in progress)
+│   │   └── marts/         #   driver_race_summary (table) + tests and docs
 │   └── tests/             #   custom SQL tests (laps grain)
 ├── notebooks/             # exploration notebooks (outputs cleared before commit)
 ├── cache/                 # API responses as JSON (git-ignored)
@@ -102,8 +108,8 @@ f1-data-project/
 - [x] Set up dbt and define sources (`openf1` → `raw.drivers`, `raw.laps`)
 - [x] Staging models (`stg_openf1__laps`, `stg_openf1__drivers`)
 - [x] Data tests (`not_null`, `unique`, laps grain test)
-- [ ] Driver race summary mart (in progress)
-- [ ] Run the whole pipeline with one command
+- [x] Driver race summary mart (`driver_race_summary`)
+- [x] Run the whole pipeline with one command (`pipeline.py` → `dbt build`)
 - [ ] Add car telemetry (`car_data`)
 - [ ] Extras: tyre stints, pit stops, positions, weather
 
