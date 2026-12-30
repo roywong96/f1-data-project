@@ -8,7 +8,7 @@ WITH source AS (
         ,CAST(rpm AS INTEGER) AS engine_rpm
         ,CAST(throttle AS FLOAT) AS throttle
         ,CAST(brake AS FLOAT) AS brake
-        ,CAST(drs AS BOOLEAN) AS drs
+        ,drs
     FROM {{ source('openf1', 'car_data') }}
 )
 

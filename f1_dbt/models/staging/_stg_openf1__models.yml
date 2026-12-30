@@ -72,4 +72,4 @@ models:
       - name: gear
         description: "Current gear of the car"
       - name: drs
-        description: "DRS status code (not true/false)"
+        description: "Drag Reduction System(DRS) status code (not true/false)"
