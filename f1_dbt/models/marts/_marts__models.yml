@@ -22,9 +22,9 @@ models:
         description: "Name of the team the driver belongs to"
         data_tests:
           - not_null
-      - name: total_laps
+      - name: lap_count
         description: "Total number of laps completed by the driver in the session"
-      - name: average_lap_duration_s
+      - name: avg_lap_duration_s
         description: "Average duration of laps completed by the driver in seconds"
       - name: fastest_lap_duration_s
         description: "Fastest lap duration achieved by the driver in seconds"
