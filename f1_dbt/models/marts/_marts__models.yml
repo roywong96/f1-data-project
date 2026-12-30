@@ -32,3 +32,29 @@ models:
         description: "Lap number of the fastest lap achieved by the driver"
       - name: pit_stops_count
         description: "Total number of pit stops made by the driver in the session"
+
+  - name: driver_telemetry_summary
+    description: "Aggregated summary of driver telemetry data per race"
+    columns:
+      - name: session_key
+        description: "Unique identifier for the session"
+        data_tests:
+          - not_null
+      - name: driver_number
+        description: "Number assigned to the driver"
+        data_tests:
+          - not_null
+      - name: driver_name
+        description: "Name of the driver"
+        data_tests:
+          - not_null
+      - name: sample_count
+        description: "Total number of telemetry samples recorded for the driver in the session"
+      - name: top_speed_kmh
+        description: "Highest speed recorded for the driver in kilometers per hour"
+      - name: avg_speed_kmh
+        description: "Average speed recorded for the driver in kilometers per hour"
+      - name: full_throttle_pct
+        description: "Percentage of time the driver spent at full throttle during the session"
+      - name: braking_pct
+        description: "Percentage of time the driver spent braking during the session"

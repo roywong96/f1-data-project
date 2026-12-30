@@ -12,4 +12,4 @@ WITH source AS (
     FROM {{ source('openf1', 'car_data') }}
 )
 
-SELECT * FROM source
+SELECT * FROM source    
