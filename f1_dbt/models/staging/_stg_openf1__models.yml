@@ -46,3 +46,30 @@ models:
         description: "Total duration of the lap in seconds"
       - name: is_pit_out_lap
         description: "Boolean indicating if this lap was a pit out lap"
+
+  - name: stg_openf1__car_data
+    columns:
+      - name: sample_time
+        description: "Time when reading was taken in UTC"
+        data_tests:
+          - not_null
+      - name: session_key
+        description: "Unique identifier for the session"
+        data_tests:
+          - not_null
+      - name: driver_number 
+        description: "Number assigned to the driver"
+        data_tests:
+          - not_null
+      - name: speed_kmh
+        description: "Speed of the car in kilometers per hour"
+      - name: engine_rpm
+        description: "Revolutions per minute of the car's engine"
+      - name: throttle
+        description: "Throttle position as a percentage"
+      - name: brake
+        description: "Brake on/off: 0 or 100 (104 = invalid reading)"
+      - name: gear
+        description: "Current gear of the car"
+      - name: drs
+        description: "DRS status code (not true/false)"
