@@ -13,6 +13,7 @@ openf1_cache_dir = cache_dir / "openf1"
 openf1_cache_dir.mkdir(parents=True, exist_ok=True)
 
 BASE_URL = "https://api.openf1.org/v1"
+DRIVER_NUMBER = 1
 
 
 # Function to generate cache file path based on endpoint and parameters
@@ -49,9 +50,11 @@ def main():
     logger.info("Fetched session key: %s", session_key)
 
     drivers = fetch_openf1("drivers", {"session_key": session_key})
-
     laps = fetch_openf1("laps", {"session_key": session_key})
-    return drivers, laps
+    car_data = fetch_openf1(
+        "car_data", {"session_key": session_key, "driver_number": DRIVER_NUMBER}
+    )
+    return drivers, laps, car_data
 
 
 if __name__ == "__main__":

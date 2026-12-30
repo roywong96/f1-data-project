@@ -17,10 +17,11 @@ def main():
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
         force=True,
     )
-    drivers, laps = extract_main()
+    drivers, laps, car_data = extract_main()
     with duckdb.connect("f1.duckdb") as con:
         load_raw(con, "drivers", drivers)
         load_raw(con, "laps", laps)
+        load_raw(con, "car_data", car_data)
 
     os.environ["F1_DUCKDB_PATH"] = str(Path("f1.duckdb").resolve())
     runner = dbtRunner()
